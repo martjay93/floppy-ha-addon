@@ -1,0 +1,22 @@
+name: Floppy
+version: "0.1.0"
+slug: floppy
+description: Self-hosted media tracker for movies, TV, anime, books, games and music.
+url: https://github.com/dannyvfilms/Floppy
+arch:
+  - aarch64
+startup: application
+boot: auto
+init: false
+webui: "http://[HOST]:[PORT:8000]"
+ports:
+  8000/tcp: 8000
+ports_description:
+  8000/tcp: Floppy web interface
+watchdog: "http://[HOST]:[PORT:8000]/health/"
+options:
+  registration: true
+  tmdb_api: ""
+schema:
+  registration: bool
+  tmdb_api: str
