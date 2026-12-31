@@ -1,5 +1,10 @@
 # Floppy Home Assistant add-on
 
+![Floppy add-on logo](logo.png)
+
+The logo and app icon are the official Floppy assets from the
+[upstream repository](https://github.com/dannyvfilms/Floppy/tree/latest/src/static/img).
+
 This add-on wraps the upstream Floppy **bundled** container image. The bundled
 image runs Floppy, PostgreSQL and Valkey in one container; the wrapper places
 all persistent state under Home Assistant's `/data` volume.

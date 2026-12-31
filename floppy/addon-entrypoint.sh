@@ -10,11 +10,22 @@ link_persistent_dir() {
     target="$1"
     link="$2"
 
-    # The upstream bundled Dockerfile pre-creates empty pgdata/valkey
-    # directories. Replace only empty real directories, never existing data.
+    # The upstream image may already have files in its data directory. Copy
+    # those files into HA storage on first boot. Once HA storage has data,
+    # prefer it over any fresh copy baked into a replacement image.
     if [ -e "$link" ] && [ ! -L "$link" ]; then
-        rmdir "$link" || {
-            echo "Refusing to replace non-empty directory: $link" >&2
+        if [ -d "$link" ] && [ -n "$(find "$target" -mindepth 1 -maxdepth 1 -print -quit)" ]; then
+            echo "Persistent data already exists at $target; keeping it and setting aside the image directory."
+        elif [ -d "$link" ]; then
+            cp -a "$link"/. "$target"/ || {
+                echo "Could not copy image data from $link to $target" >&2
+                exit 1
+            }
+        fi
+
+        image_copy="${link}.image-copy.$$"
+        mv "$link" "$image_copy" || {
+            echo "Could not move the image directory out of the way: $link" >&2
             exit 1
         }
     fi
